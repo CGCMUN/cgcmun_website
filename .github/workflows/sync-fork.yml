@@ -1,0 +1,29 @@
+
+name: Sync Fork
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Sync fork with upstream
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Sync
+        run: |
+          git remote add upstream https://github.com/Dazaiii08/cgcmun27.git
+          git fetch upstream
+          git checkout ${{ github.event.repository.default_branch }}
+          git merge upstream/${{ github.event.repository.default_branch }}
+          git push origin ${{ github.event.repository.default_branch }}
